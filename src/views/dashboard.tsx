@@ -23,6 +23,19 @@ export function DashboardView() {
   );
 }
 
+/**
+ * A tile's label: "This week: Nov 29 - Dec 5", or the dates alone. On a phone the dates go on a line
+ * of their own, so the four labels are all two lines and the scores beside each other line up.
+ */
+function TileLabel({ name, when }: { name?: string; when: string }) {
+  return (
+    <span class="tile-label">
+      {name && <>{name}<span class="tile-sep">: </span></>}
+      <span class="tile-when">{when}</span>
+    </span>
+  );
+}
+
 /** The year at a glance, under the day being logged. */
 function Overview() {
   const t = tracked.value!;
@@ -35,10 +48,14 @@ function Overview() {
   // The first tile is the day open in the log above: today, or another day picked there.
   const picked = selectedDay.value >= firstDay(t) && selectedDay.value <= ref ? selectedDay.value : ref;
   // "Today: Dec 2", or another day's date alone: "Nov 17".
-  const pickedLabel = picked === today.value ? `Today: ${shortDate(picked)}` : shortDate(picked);
+  const pickedName = picked === today.value ? "Today" : undefined;
   const day = dayScore(t, picked);
   const week = weekOf(ref, weekStart.value);
   const weekStats = periodStats(t, ref, week, addDays(week, 6));
+  // "Nov 29 - Dec 5". The tiles say "This week", "This month", "This year" only while they run up to
+  // today: an earlier year's tiles end on its last day, so they give the dates alone.
+  const weekRange = `${shortDate(week)} - ${shortDate(addDays(week, 6))}`;
+  const now = ref === today.value;
   const month = monthOf(ref);
   const m = monthStats(t, month, ref);
   const y = yearStats(t, ref);
@@ -53,27 +70,27 @@ function Overview() {
 
   return (
     <div class="stack">
-      <div class="tiles">
+      <div class={now ? "tiles now" : "tiles"}>
         <button type="button" class="card tile tile-link" onClick={() => openDay(picked)}>
-          <span class="tile-label">{pickedLabel}</span>
+          <TileLabel name={pickedName} when={shortDate(picked)} />
           <span class="tile-value"><OutOf100 score={day?.score ?? null} /></span>
           <ScoreBar score={day?.score ?? null} />
           <span class="tile-detail">{day ? `${day.met} of ${plural(day.total, "habit")} met${isPerfect(day) ? " · Perfect day 🎉" : ""}` : ""}</span>
         </button>
         <div class="card tile">
-          <span class="tile-label">This week</span>
+          <TileLabel name={now ? "This week" : undefined} when={weekRange} />
           <span class="tile-value"><OutOf100 score={weekStats.score} /></span>
           <ScoreBar score={weekStats.score} />
-          <span class="tile-detail">{plural(weekStats.days, "day")} from {shortDate(week)} · {plural(weekStats.perfect, "perfect day")}</span>
+          <span class="tile-detail">{plural(weekStats.days, "day")} · {plural(weekStats.perfect, "perfect day")}</span>
         </div>
         <div class="card tile">
-          <span class="tile-label">{MONTHS[month - 1]}</span>
+          <TileLabel name={now ? "This month" : undefined} when={MONTHS[month - 1]!} />
           <span class="tile-value"><OutOf100 score={m.score} /></span>
           <ScoreBar score={m.score} />
           <span class="tile-detail">{plural(m.days, "day")} · {plural(m.perfect, "perfect day")}</span>
         </div>
         <div class="card tile">
-          <span class="tile-label">{t.year}</span>
+          <TileLabel name={now ? "This year" : undefined} when={String(t.year)} />
           <span class="tile-value"><OutOf100 score={y.score} /></span>
           <ScoreBar score={y.score} />
           <span class="tile-detail">{plural(y.days, "day")} · {plural(y.perfect, "perfect day")}</span>
@@ -101,7 +118,7 @@ function Overview() {
                 <th scope="col" class="num">Now</th>
                 <th scope="col" class="num">Best</th>
                 {/* The day open in the log above, like the first tile. */}
-                <th scope="col" class="num">{pickedLabel}</th>
+                <th scope="col" class="num">{pickedName ?? shortDate(picked)}</th>
               </tr>
             </thead>
             <tbody>

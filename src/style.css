@@ -1258,6 +1258,22 @@ button.tile-link:hover {
   color: var(--muted);
 }
 
+/* On a phone a label's dates go under its name: two lines in every tile, even a picked day's date
+   alone, so the scores in a row line up. */
+@media (max-width: 600px) {
+  .tile-sep {
+    display: none;
+  }
+
+  .tile-label .tile-when {
+    display: block;
+  }
+
+  .tiles.now .tile-label {
+    min-height: 2lh;
+  }
+}
+
 .tile-value {
   font-size: 26px;
   font-weight: 600;
