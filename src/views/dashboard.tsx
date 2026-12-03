@@ -34,7 +34,8 @@ function Overview() {
   if (!t.habits.length) return null;
   // The first tile is the day open in the log above: today, or another day picked there.
   const picked = selectedDay.value >= firstDay(t) && selectedDay.value <= ref ? selectedDay.value : ref;
-  const pickedLabel = picked === today.value ? "Today" : shortDate(picked);
+  // "Today: Dec 2", or another day's date alone: "Nov 17".
+  const pickedLabel = picked === today.value ? `Today: ${shortDate(picked)}` : shortDate(picked);
   const day = dayScore(t, picked);
   const week = weekOf(ref, weekStart.value);
   const weekStats = periodStats(t, ref, week, addDays(week, 6));
