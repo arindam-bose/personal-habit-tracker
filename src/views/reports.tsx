@@ -139,7 +139,7 @@ function Overview(props: { t: Tracked; ref_: string; months: number[]; stats: Pe
           <h3 class="card-title">Monthly score</h3>
           <Chart option={monthOption} height={240} label="Each month's score out of 100" />
           {monthEnds && (
-            <p class="muted small">Best in {MONTHS[months[monthEnds.best]! - 1]} ({points(stats[monthEnds.best]!.score, 1)}), hardest in {MONTHS[months[monthEnds.hardest]! - 1]} ({points(stats[monthEnds.hardest]!.score, 1)}).</p>
+            <p class="muted small">Best in {MONTHS[months[monthEnds.best]! - 1]} ({points(stats[monthEnds.best]!.score, 1)}), hardest in {MONTHS[months[monthEnds.hardest]! - 1]} ({points(stats[monthEnds.hardest]!.score, 1)})</p>
           )}
           <TableView head={["Month", "Score", "Perfect days", "Days"]} rows={months.map((m, i) => [MONTHS[m - 1]!, points(stats[i]!.score, 1), stats[i]!.perfect, stats[i]!.days])} />
         </section>
@@ -147,7 +147,7 @@ function Overview(props: { t: Tracked; ref_: string; months: number[]; stats: Pe
           <h3 class="card-title">By weekday</h3>
           <Chart option={weekdayOption} height={240} label="The average day score for each weekday" />
           {dayEnds && (
-            <p class="muted small">Best on {WEEKDAYS[dayEnds.best]}s ({points(wd[dayEnds.best]!.score, 1)}), hardest on {WEEKDAYS[dayEnds.hardest]}s ({points(wd[dayEnds.hardest]!.score, 1)}).</p>
+            <p class="muted small">Best on {WEEKDAYS[dayEnds.best]}s ({points(wd[dayEnds.best]!.score, 1)}), hardest on {WEEKDAYS[dayEnds.hardest]}s ({points(wd[dayEnds.hardest]!.score, 1)})</p>
           )}
           <TableView head={["Weekday", "Average score", "Days"]} rows={order.map((d) => [WEEKDAYS[d]!, points(wd[d]!.score, 1), wd[d]!.scored])} />
         </section>
@@ -335,6 +335,9 @@ function MeasureChart(props: { habit: Habit; index: number; along: Along }) {
   const sign = habit.goal?.op === "atMost" ? -1 : 1;
   const ends = bestAndHardest(values.map((_, i) => i), (i) => (values[i] === null ? null : sign * values[i]!));
   const [high, low] = habit.goal ? ["Best", "hardest"] : ["Most", "least"];
+  // With its unit, as the goal beside the title has it: "8:04 hrs", "7.3 glasses".
+  const unit = duration ? "hrs" : habit.unit;
+  const withUnit = (v: number | null | undefined) => (unit ? `${show(v)} ${unit}` : show(v));
   // "in March", "on Mondays".
   const when = (i: number) => (weekly ? `on ${along.long[i]}s` : `in ${along.long[i]}`);
   const what = weekly ? "by weekday" : "monthly average";
@@ -343,7 +346,7 @@ function MeasureChart(props: { habit: Habit; index: number; along: Along }) {
       <h3 class="card-title">{label(habit)}: {what}{habit.goal ? <span class="muted small"> (goal: {goalText(habit)})</span> : null}</h3>
       <Chart option={option} height={220} label={`${habit.name}'s average ${weekly ? "on each weekday" : "each month"}${habit.goal ? `, against its goal of ${goalText(habit)}` : ""}`} />
       {ends && (
-        <p class="muted small">{high} {when(ends.best)} ({show(values[ends.best])}), {low} {when(ends.hardest)} ({show(values[ends.hardest])}).</p>
+        <p class="muted small">{high} {when(ends.best)} ({withUnit(values[ends.best])}), {low} {when(ends.hardest)} ({withUnit(values[ends.hardest])})</p>
       )}
       <TableView head={[weekly ? "Weekday" : "Month", "Average", "Goal met"]} rows={along.long.map((name, i) => {
         const x = stats[i]!.habits[props.index]!;
