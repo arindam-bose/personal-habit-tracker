@@ -1286,6 +1286,10 @@ button.tile-link:hover {
   color: var(--muted);
 }
 
+.tile-part {
+  white-space: nowrap;
+}
+
 .tile-detail {
   font-size: 12px;
   color: var(--muted);

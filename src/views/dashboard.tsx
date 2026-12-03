@@ -5,7 +5,7 @@
 import { MONTHS, longDate, monthOf, shortDate, weekOf, addDays } from "../dates";
 import { Fragment } from "preact";
 import { formatAverage, formatValue, goalShort, goalText, isActive, label, meets } from "../habits";
-import { dayScore, firstDay, habitStreakAcross, isPerfect, monthPassed, monthStats, monthTracked, monthUnderWay, yearPassed, percent, perfectStreakAcross, periodStats, points, wholePercent, yearStats, type PeriodStats, type Tracked } from "../score";
+import { dayScore, firstDay, habitStreakAcross, isPerfect, monthPassed, monthStats, monthTracked, monthUnderWay, yearPassed, percent, perfectStreakAcross, periodStats, points, weekPassed, wholePercent, yearStats, type PeriodStats, type Tracked } from "../score";
 import { chain, selectedDay, tracked, weekStart, today } from "../state";
 import { HeatLegend, Heatmap, dayCell, NoYear, ScoreBar, openDay, plural, refDay } from "./common";
 import type { Habit } from "../types";
@@ -36,6 +36,15 @@ function TileLabel({ name, when }: { name?: string; when: string }) {
   );
 }
 
+/** A tile's line under its bar, its parts joined by "·": a narrow tile wraps between parts, not inside one. */
+function TileDetail({ parts }: { parts: string[] }) {
+  return (
+    <span class="tile-detail">
+      {parts.filter(Boolean).map((part, i) => <Fragment key={i}>{i > 0 && " · "}<span class="tile-part">{part}</span></Fragment>)}
+    </span>
+  );
+}
+
 /** The year at a glance, under the day being logged. */
 function Overview() {
   const t = tracked.value!;
@@ -56,6 +65,9 @@ function Overview() {
   // today: an earlier year's tiles end on its last day, so they give the dates alone.
   const weekRange = `${shortDate(week)} - ${shortDate(addDays(week, 6))}`;
   const now = ref === today.value;
+  // How much of the week, month and year has gone by, today counted: "3 days (43% gone)". Only while
+  // they run up to today: an earlier year is all gone.
+  const gone = (passed: number) => (now ? ` (${wholePercent(passed)}% gone)` : "");
   const month = monthOf(ref);
   const m = monthStats(t, month, ref);
   const y = yearStats(t, ref);
@@ -75,25 +87,25 @@ function Overview() {
           <TileLabel name={pickedName} when={shortDate(picked)} />
           <span class="tile-value"><OutOf100 score={day?.score ?? null} /></span>
           <ScoreBar score={day?.score ?? null} />
-          <span class="tile-detail">{day ? `${day.met} of ${plural(day.total, "habit")} met${isPerfect(day) ? " · Perfect day 🎉" : ""}` : ""}</span>
+          <TileDetail parts={day ? [`${day.met} of ${plural(day.total, "habit")} met`, isPerfect(day) ? "Perfect day 🎉" : ""] : []} />
         </button>
         <div class="card tile">
           <TileLabel name={now ? "This week" : undefined} when={weekRange} />
           <span class="tile-value"><OutOf100 score={weekStats.score} /></span>
           <ScoreBar score={weekStats.score} />
-          <span class="tile-detail">{plural(weekStats.days, "day")} · {plural(weekStats.perfect, "perfect day")}</span>
+          <TileDetail parts={[plural(weekStats.days, "day") + gone(weekPassed(week, ref)), plural(weekStats.perfect, "perfect day")]} />
         </div>
         <div class="card tile">
           <TileLabel name={now ? "This month" : undefined} when={MONTHS[month - 1]!} />
           <span class="tile-value"><OutOf100 score={m.score} /></span>
           <ScoreBar score={m.score} />
-          <span class="tile-detail">{plural(m.days, "day")} · {plural(m.perfect, "perfect day")}</span>
+          <TileDetail parts={[plural(m.days, "day") + gone(monthPassed(t.year, month, ref)), plural(m.perfect, "perfect day")]} />
         </div>
         <div class="card tile">
           <TileLabel name={now ? "This year" : undefined} when={String(t.year)} />
           <span class="tile-value"><OutOf100 score={y.score} /></span>
           <ScoreBar score={y.score} />
-          <span class="tile-detail">{plural(y.days, "day")} · {plural(y.perfect, "perfect day")}</span>
+          <TileDetail parts={[plural(y.days, "day") + gone(yearPassed(t.year, ref)), plural(y.perfect, "perfect day")]} />
         </div>
       </div>
 
