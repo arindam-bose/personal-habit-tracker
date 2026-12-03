@@ -182,7 +182,9 @@ function HabitRow({ h, of }: { h: HabitStats; of: number }) {
   // A habit that counted on fewer of the days (added or stopped partway) says out of how many.
   const days = (n: number) => (h.days < of ? `${n} of ${plural(h.days, "day")}` : plural(n, "day"));
   if (habit.kind === "check") return <ReportRow name={label(habit)} value={days(h.met)} share={h.rate} />;
-  const avg = h.average === null ? "–" : formatAverage(habit, h.average);
+  // With its unit, as the total has it: "8:04 hrs", "7.3 glasses".
+  const unit = habit.kind === "duration" ? "hrs" : habit.unit;
+  const avg = h.average === null ? "–" : `${formatAverage(habit, h.average)}${unit ? ` ${unit}` : ""}`;
   const total = habit.kind === "duration" ? durationWords(h.total) : `${h.total.toLocaleString()}${habit.unit ? ` ${habit.unit}` : ""}`;
   const sub = h.logged > 0 ? <><b>{total}</b> in all, <b>{avg}</b> a day on average</> : undefined;
   return habit.goal
