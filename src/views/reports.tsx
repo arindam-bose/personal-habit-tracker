@@ -294,7 +294,7 @@ interface Along {
 
 /**
  * A time or number habit's average each month, or on each weekday, with its goal as a dashed line.
- * One axis, one series. By weekday, it also names the best and hardest weekday, as the Overview does.
+ * One axis, one series. It names the best and hardest month or weekday, as the Overview does.
  */
 function MeasureChart(props: { habit: Habit; index: number; along: Along }) {
   const { habit, along } = props;
@@ -330,18 +330,20 @@ function MeasureChart(props: { habit: Habit; index: number; along: Along }) {
       ...(habit.goal ? { markLine: levelLine(habit.goal.value, goalName) } : {}),
     }],
   };
-  // The best weekday is the one nearest the goal's side: the most sleep, the least screen time.
+  // The best month or weekday is the one nearest the goal's side: the most sleep, the least screen time.
   // Without a goal there is no better or worse, only the most and the least.
   const sign = habit.goal?.op === "atMost" ? -1 : 1;
-  const ends = weekly ? bestAndHardest(values.map((_, i) => i), (i) => (values[i] === null ? null : sign * values[i]!)) : null;
+  const ends = bestAndHardest(values.map((_, i) => i), (i) => (values[i] === null ? null : sign * values[i]!));
   const [high, low] = habit.goal ? ["Best", "hardest"] : ["Most", "least"];
+  // "in March", "on Mondays".
+  const when = (i: number) => (weekly ? `on ${along.long[i]}s` : `in ${along.long[i]}`);
   const what = weekly ? "by weekday" : "monthly average";
   return (
     <section class="card">
       <h3 class="card-title">{label(habit)}: {what}{habit.goal ? <span class="muted small"> (goal: {goalText(habit)})</span> : null}</h3>
       <Chart option={option} height={220} label={`${habit.name}'s average ${weekly ? "on each weekday" : "each month"}${habit.goal ? `, against its goal of ${goalText(habit)}` : ""}`} />
       {ends && (
-        <p class="muted small">{high} on {along.long[ends.best]}s ({show(values[ends.best])}), {low} on {along.long[ends.hardest]}s ({show(values[ends.hardest])}).</p>
+        <p class="muted small">{high} {when(ends.best)} ({show(values[ends.best])}), {low} {when(ends.hardest)} ({show(values[ends.hardest])}).</p>
       )}
       <TableView head={[weekly ? "Weekday" : "Month", "Average", "Goal met"]} rows={along.long.map((name, i) => {
         const x = stats[i]!.habits[props.index]!;
