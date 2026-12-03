@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dateRange, dayDate, stretchOf } from "../src/dates";
+import { addDays, dateRange, dayDate, stretchOf, weekEnd } from "../src/dates";
 
 describe("the day log's seven days", () => {
   const today = "2026-11-23";
@@ -45,5 +45,17 @@ describe("the Week table's days", () => {
   it("stay on their own day wherever the clock is", () => {
     expect(dayDate("2026-03-08", "en-US")).toBe("Sun, Mar 8");
     expect(dayDate("2026-11-01", "en-US")).toBe("Sun, Nov 1");
+  });
+});
+
+describe("the week tile's dates", () => {
+  it("run a whole week while it's under way", () => {
+    expect(weekEnd("2026-11-29")).toBe("2026-12-05");
+    expect(weekEnd("2026-12-27")).toBe("2027-01-02");
+  });
+
+  it("stop at a past year's last day, as far as its days are counted", () => {
+    expect(weekEnd("2026-12-27", "2026-12-31")).toBe("2026-12-31");
+    expect(weekEnd("2026-11-29", "2026-12-31")).toBe("2026-12-05");
   });
 });

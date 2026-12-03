@@ -76,6 +76,12 @@ export function longDate(iso: IsoDate): string {
   return utc(iso).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+/** The last day of the week starting on `start`, or `last` if it comes sooner: a past year's week ends on Dec 31. */
+export function weekEnd(start: IsoDate, last?: IsoDate): IsoDate {
+  const end = addDays(start, 6);
+  return last !== undefined && last < end ? last : end;
+}
+
 /** "11 Nov" (in the reader's own date order). */
 export function shortDate(iso: IsoDate): string {
   return utc(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", timeZone: "UTC" });

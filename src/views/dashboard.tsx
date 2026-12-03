@@ -2,7 +2,7 @@
 // glance: scores for the day, the week, the month and the year, every habit's streak, the year as
 // a heatmap, the year month by month, and how each habit went in the month of the day open above.
 
-import { MONTHS, longDate, monthOf, shortDate, weekOf, addDays } from "../dates";
+import { MONTHS, longDate, monthOf, shortDate, weekEnd, weekOf, addDays } from "../dates";
 import { Fragment } from "preact";
 import { formatAverage, formatValue, goalShort, goalText, isActive, label, meets } from "../habits";
 import { dayScore, firstDay, habitStreakAcross, isPerfect, monthPassed, monthStats, monthTracked, monthUnderWay, yearPassed, percent, perfectStreakAcross, periodStats, points, weekPassed, wholePercent, yearStats, type PeriodStats, type Tracked } from "../score";
@@ -61,10 +61,11 @@ function Overview() {
   const day = dayScore(t, picked);
   const week = weekOf(ref, weekStart.value);
   const weekStats = periodStats(t, ref, week, addDays(week, 6));
-  // "Nov 29 - Dec 5". The tiles say "This week", "This month", "This year" only while they run up to
-  // today: an earlier year's tiles end on its last day, so they give the dates alone.
-  const weekRange = `${shortDate(week)} - ${shortDate(addDays(week, 6))}`;
+  // The tiles say "This week", "This month", "This year" only while they run up to today: an earlier
+  // year's tiles end on its last day, so they give the dates alone, its last week only up to Dec 31,
+  // as far as its days are counted: "Nov 29 - Dec 5", "Dec 27 - Dec 31".
   const now = ref === today.value;
+  const weekRange = `${shortDate(week)} - ${shortDate(weekEnd(week, now ? undefined : ref))}`;
   // How much of the week, month and year has gone by, today counted: "3 days (43% gone)". Only while
   // they run up to today: an earlier year is all gone.
   const gone = (passed: number) => (now ? ` (${wholePercent(passed)}% gone)` : "");
