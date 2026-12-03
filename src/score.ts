@@ -144,6 +144,12 @@ export function monthPassed(year: number, month: number, today: IsoDate): number
   return (Number(today.slice(8, 10)) / days) * 100;
 }
 
+/** How much of the week starting on `start` has gone by, 0 to 100, as monthPassed counts a month. */
+export function weekPassed(start: IsoDate, today: IsoDate): number {
+  const day = (iso: IsoDate) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
+  return (Math.min(Math.max(day(today) - day(start) + 1, 0), 7) / 7) * 100;
+}
+
 /** How much of the year has gone by, 0 to 100, as monthPassed counts a month. */
 export function yearPassed(year: number, today: IsoDate): number {
   const first = `${year}-01-01`;

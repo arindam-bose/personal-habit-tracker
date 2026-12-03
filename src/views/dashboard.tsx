@@ -2,10 +2,10 @@
 // glance: scores for the day, the week, the month and the year, every habit's streak, the year as
 // a heatmap, the year month by month, and how each habit went in the month of the day open above.
 
-import { MONTHS, longDate, monthOf, shortDate, weekOf, addDays } from "../dates";
+import { MONTHS, longDate, monthOf, shortDate, weekEnd, weekOf, addDays } from "../dates";
 import { Fragment } from "preact";
 import { formatAverage, formatValue, goalShort, goalText, isActive, label, meets } from "../habits";
-import { dayScore, firstDay, habitStreakAcross, isPerfect, monthPassed, monthStats, monthTracked, monthUnderWay, yearPassed, percent, perfectStreakAcross, periodStats, points, wholePercent, yearStats, type PeriodStats, type Tracked } from "../score";
+import { dayScore, firstDay, habitStreakAcross, isPerfect, monthPassed, monthStats, monthTracked, monthUnderWay, yearPassed, percent, perfectStreakAcross, periodStats, points, weekPassed, wholePercent, yearStats, type PeriodStats, type Tracked } from "../score";
 import { chain, selectedDay, tracked, weekStart, today } from "../state";
 import { HeatLegend, Heatmap, dayCell, NoYear, ScoreBar, openDay, plural, refDay } from "./common";
 import type { Habit } from "../types";
@@ -23,6 +23,28 @@ export function DashboardView() {
   );
 }
 
+/**
+ * A tile's label: "This week: Nov 29 - Dec 5", or the dates alone. On a phone the dates go on a line
+ * of their own, so the four labels are all two lines and the scores beside each other line up.
+ */
+function TileLabel({ name, when }: { name?: string; when: string }) {
+  return (
+    <span class="tile-label">
+      {name && <>{name}<span class="tile-sep">: </span></>}
+      <span class="tile-when">{when}</span>
+    </span>
+  );
+}
+
+/** A tile's line under its bar, its parts joined by "·": a narrow tile wraps between parts, not inside one. */
+function TileDetail({ parts }: { parts: string[] }) {
+  return (
+    <span class="tile-detail">
+      {parts.filter(Boolean).map((part, i) => <Fragment key={i}>{i > 0 && " · "}<span class="tile-part">{part}</span></Fragment>)}
+    </span>
+  );
+}
+
 /** The year at a glance, under the day being logged. */
 function Overview() {
   const t = tracked.value!;
@@ -34,10 +56,19 @@ function Overview() {
   if (!t.habits.length) return null;
   // The first tile is the day open in the log above: today, or another day picked there.
   const picked = selectedDay.value >= firstDay(t) && selectedDay.value <= ref ? selectedDay.value : ref;
-  const pickedLabel = picked === today.value ? "Today" : shortDate(picked);
+  // "Today: Dec 2", or another day's date alone: "Nov 17".
+  const pickedName = picked === today.value ? "Today" : undefined;
   const day = dayScore(t, picked);
   const week = weekOf(ref, weekStart.value);
   const weekStats = periodStats(t, ref, week, addDays(week, 6));
+  // The tiles say "This week", "This month", "This year" only while they run up to today: an earlier
+  // year's tiles end on its last day, so they give the dates alone, its last week only up to Dec 31,
+  // as far as its days are counted: "Nov 29 - Dec 5", "Dec 27 - Dec 31".
+  const now = ref === today.value;
+  const weekRange = `${shortDate(week)} - ${shortDate(weekEnd(week, now ? undefined : ref))}`;
+  // How much of the week, month and year has gone by, today counted: "3 days (43% gone)". Only while
+  // they run up to today: an earlier year is all gone.
+  const gone = (passed: number) => (now ? ` (${wholePercent(passed)}% gone)` : "");
   const month = monthOf(ref);
   const m = monthStats(t, month, ref);
   const y = yearStats(t, ref);
@@ -52,30 +83,30 @@ function Overview() {
 
   return (
     <div class="stack">
-      <div class="tiles">
+      <div class={now ? "tiles now" : "tiles"}>
         <button type="button" class="card tile tile-link" onClick={() => openDay(picked)}>
-          <span class="tile-label">{pickedLabel}</span>
+          <TileLabel name={pickedName} when={shortDate(picked)} />
           <span class="tile-value"><OutOf100 score={day?.score ?? null} /></span>
           <ScoreBar score={day?.score ?? null} />
-          <span class="tile-detail">{day ? `${day.met} of ${plural(day.total, "habit")} met${isPerfect(day) ? " · Perfect day 🎉" : ""}` : ""}</span>
+          <TileDetail parts={day ? [`${day.met} of ${plural(day.total, "habit")} met`, isPerfect(day) ? "Perfect day 🎉" : ""] : []} />
         </button>
         <div class="card tile">
-          <span class="tile-label">This week</span>
+          <TileLabel name={now ? "This week" : undefined} when={weekRange} />
           <span class="tile-value"><OutOf100 score={weekStats.score} /></span>
           <ScoreBar score={weekStats.score} />
-          <span class="tile-detail">{plural(weekStats.days, "day")} from {shortDate(week)} · {plural(weekStats.perfect, "perfect day")}</span>
+          <TileDetail parts={[plural(weekStats.days, "day") + gone(weekPassed(week, ref)), plural(weekStats.perfect, "perfect day")]} />
         </div>
         <div class="card tile">
-          <span class="tile-label">{MONTHS[month - 1]}</span>
+          <TileLabel name={now ? "This month" : undefined} when={MONTHS[month - 1]!} />
           <span class="tile-value"><OutOf100 score={m.score} /></span>
           <ScoreBar score={m.score} />
-          <span class="tile-detail">{plural(m.days, "day")} · {plural(m.perfect, "perfect day")}</span>
+          <TileDetail parts={[plural(m.days, "day") + gone(monthPassed(t.year, month, ref)), plural(m.perfect, "perfect day")]} />
         </div>
         <div class="card tile">
-          <span class="tile-label">{t.year}</span>
+          <TileLabel name={now ? "This year" : undefined} when={String(t.year)} />
           <span class="tile-value"><OutOf100 score={y.score} /></span>
           <ScoreBar score={y.score} />
-          <span class="tile-detail">{plural(y.days, "day")} · {plural(y.perfect, "perfect day")}</span>
+          <TileDetail parts={[plural(y.days, "day") + gone(yearPassed(t.year, ref)), plural(y.perfect, "perfect day")]} />
         </div>
       </div>
 
@@ -100,7 +131,7 @@ function Overview() {
                 <th scope="col" class="num">Now</th>
                 <th scope="col" class="num">Best</th>
                 {/* The day open in the log above, like the first tile. */}
-                <th scope="col" class="num">{pickedLabel}</th>
+                <th scope="col" class="num">{pickedName ?? shortDate(picked)}</th>
               </tr>
             </thead>
             <tbody>

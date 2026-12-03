@@ -1255,7 +1255,29 @@ button.tile-link:hover {
 
 .tile-label {
   font-size: 13px;
+  line-height: 18px;
   color: var(--muted);
+}
+
+/* On a phone a label's dates go under its name: two lines in every tile, even a picked day's date
+   alone, so the scores in a row line up. */
+@media (max-width: 600px) {
+  /* Unseen, but still read out: "Today: Dec 2", not "TodayDec 2". */
+  .tile-sep {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tile-label .tile-when {
+    display: block;
+  }
+
+  .tiles.now .tile-label {
+    min-height: 36px;
+  }
 }
 
 .tile-value {
@@ -1268,6 +1290,10 @@ button.tile-link:hover {
   font-size: 14px;
   font-weight: 400;
   color: var(--muted);
+}
+
+.tile-part {
+  white-space: nowrap;
 }
 
 .tile-detail {

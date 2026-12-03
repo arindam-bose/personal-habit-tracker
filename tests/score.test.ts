@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bestAndHardest, closingStreaks, dayScore, habitStreak, habitStreakAcross, level, monthPassed, monthStats, monthTracked, monthUnderWay, wholePercent, yearPassed, perfectStreak, perfectStreakAcross, outOf100, points, trackedOf, weekdayStats, yearStats } from "../src/score";
+import { bestAndHardest, closingStreaks, dayScore, habitStreak, habitStreakAcross, level, monthPassed, monthStats, monthTracked, monthUnderWay, wholePercent, weekPassed, yearPassed, perfectStreak, perfectStreakAcross, outOf100, points, trackedOf, weekdayStats, yearStats } from "../src/score";
 import { HABITS, yearFile } from "./helpers";
 import type { DayLog } from "../src/types";
 
@@ -198,6 +198,18 @@ describe("monthPassed", () => {
     expect(monthPassed(2024, 2, "2024-02-29")).toBe(100);
     // A past year is over.
     expect(monthPassed(2025, 12, "2026-11-13")).toBe(100);
+  });
+});
+
+describe("weekPassed", () => {
+  it("is the share of the week's days come, today counted", () => {
+    expect(weekPassed("2026-11-29", "2026-12-02")).toBeCloseTo((4 / 7) * 100);
+    expect(weekPassed("2026-11-29", "2026-11-29")).toBeCloseTo((1 / 7) * 100);
+    expect(weekPassed("2026-11-29", "2026-12-05")).toBe(100);
+    expect(weekPassed("2026-11-29", "2026-12-20")).toBe(100);
+    expect(weekPassed("2026-11-29", "2026-11-28")).toBe(0);
+    // Across a year's end.
+    expect(weekPassed("2026-12-28", "2027-01-02")).toBeCloseTo((6 / 7) * 100);
   });
 });
 
