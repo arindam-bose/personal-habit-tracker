@@ -22,6 +22,7 @@ import { plural } from "./common";
 import { FolderCard } from "./folder";
 import { IconButton } from "./icons";
 import { ImportButton } from "./importer";
+import { MoreToolsCard } from "./more-tools";
 import { SupportCard } from "./support";
 
 const MAY_CLEAR = "This browser may clear your data on its own - if the site goes unvisited for a while, or space runs low - so keep a backup.";
@@ -70,6 +71,7 @@ export function SettingsView() {
       <EraseCard />
       <InstallCard />
       <SupportCard />
+      <MoreToolsCard />
       <AboutCard />
     </div>
   );
