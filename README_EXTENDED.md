@@ -186,7 +186,9 @@ changes. The Dashboard's Day or Week choice is kept per tab, in `sessionStorage`
 through an action that writes to IndexedDB first, then updates the signal.
 **Actions run one at a time** (`inTurn`), each reading the latest state when its
 turn comes, so ticking habits quickly can't have one save overwrite another;
-`tests/state.test.ts` guards against it. A closed year refuses every change, as does
+`tests/state.test.ts` guards against it.
+Each change is announced to other open tabs (`followOtherTabs`, a BroadcastChannel), which
+load the year again, so no tab writes an old copy back. A closed year refuses every change, as does
 a day before the start or still to come. A save that lands after the year picker
 moved to another year is stored but not shown.
 
@@ -250,8 +252,8 @@ again, which takes a click (`reconnectFolder`).
 IndexedDB stays the working copy and the folder mirrors it: one
 `habit-tracker-<year>.json` per year (`folderFileName`), in the backup's format. Every
 action in `state.ts` raises `changes`; a second after the first one, `syncFolder` goes
-through every year, stored or in the folder. It also runs on start and whenever the tab is
-left or come back to. Syncs run one at a time, across tabs too (a Web Lock).
+through every year, stored or in the folder. It also runs on start and whenever the tab or
+its window is left or come back to. Syncs run one at a time, across tabs too (a Web Lock).
 
 `folderSynced` keeps, per year, a hash of the content the two last agreed on
 (`contentHash`: not the export or change times, nor the app-wide settings). Then, in
@@ -263,12 +265,15 @@ left or come back to. Syncs run one at a time, across tabs too (a Web Lock).
 | unchanged or never stored | changed or new | the file is loaded |
 | changed | changed | the user is asked (`differs`) |
 | stored | can't be read | left alone until the user says to save over it (`damaged`) |
+| any | in use by another program | tried again next time, without holding up the other years (`failed`) |
 | deleted here | any | left alone, and not loaded back |
 
 Change times can't decide it: closing a year doesn't set them, and clocks differ. A
 deleted year is kept as `""`, which matches nothing, so starting that year again asks
 before its old file is replaced. A load runs in turn with the other actions and checks
-the tracker's year is still what it was when that was decided. The first day of the week
+the tracker's year is still what it was when that was decided. It waits (`waiting`) while a
+dialog is open or an existing item is being edited (a form with `data-editing`), so Save can't
+put the old version back. An empty file, left by a first save cut short, counts as missing. The first day of the week
 goes into a file with the next change to its year, not by itself.
 
 ### Closing a year

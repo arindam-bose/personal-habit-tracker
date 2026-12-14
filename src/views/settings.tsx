@@ -11,8 +11,8 @@ import { STARTER_HABITS, label } from "../habits";
 import { installState, installSteps, promptInstall, type InstallState } from "../install";
 import { checkForUpdates, offlineChanged, offlineStatus, updateReady } from "../offline";
 import {
-  backUpYear, closeYear, current, eraseEverything, openYear, persistState, removeYear, reopenYear,
-  saveWeekStart, startYear, today, weekStart, years,
+  backUpYear, closeYear, current, eraseEverything, persistState, removeYear, reopenYear,
+  saveWeekStart, startYear, switchYear, today, weekStart, years,
 } from "../state";
 import { backupText, requestPersistence } from "../storage";
 import { setTheme, themeChoice, type ThemeChoice } from "../theme";
@@ -158,7 +158,7 @@ function ClosePanel(props: { year: number; onDone: () => void }) {
     busy.value = true;
     error.value = null;
     try {
-      if (current.value?.setup.year !== year) await openYear(year);
+      if (current.value?.setup.year !== year) await switchYear(year);
       await backUpYear(year);
       await closeYear();
       props.onDone();
