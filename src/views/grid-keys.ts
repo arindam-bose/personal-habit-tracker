@@ -9,19 +9,23 @@ const CONTROLS = "button:not(:disabled), input:not(:disabled)";
  *
  * In a box to type in, ← → move through the text first, and leave it from its ends. The box is
  * entered with its text selected, so the arrows go straight on through it and typing replaces it.
+ * Enter in one saves it (the box saves on leaving) and goes down, as ↓ does; on the last row it
+ * saves and stays.
  */
 export function moveInTable(e: KeyboardEvent) {
   if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing) return;
-  const { key } = e;
+  const from = e.target as HTMLElement;
+  const inText = from instanceof HTMLInputElement && from.type === "text";
+  const enter = e.key === "Enter" && inText;
+  const key = enter ? "ArrowDown" : e.key;
   const back = key === "ArrowLeft" || key === "ArrowUp";
   const across = key === "ArrowLeft" || key === "ArrowRight";
   if (!across && key !== "ArrowUp" && key !== "ArrowDown") return;
-  const from = e.target as HTMLElement;
   const cell = from.closest<HTMLTableCellElement>("th, td");
   const row = cell?.closest("tr");
   if (!cell || !row) return;
 
-  if (across && from instanceof HTMLInputElement && from.type === "text" && !leavesText(from, back)) return;
+  if (across && inText && !leavesText(from, back)) return;
   // At the table's edge the focus stays put, and the page doesn't scroll away under it.
   e.preventDefault();
 
@@ -37,6 +41,10 @@ export function moveInTable(e: KeyboardEvent) {
       const controls = (next as HTMLTableRowElement).cells[cell.cellIndex]?.querySelectorAll<HTMLElement>(CONTROLS);
       to = controls?.[nth] ?? controls?.[0];
     }
+  }
+  if (!to && enter) {
+    from.blur();
+    to = from;
   }
   if (!to) return;
   to.focus();

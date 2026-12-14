@@ -122,7 +122,7 @@ export function AboutCard() {
               <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>On the Dashboard's Day view: the day before or after</td></tr>
               <tr><td><kbd>T</kbd></td><td>On the Dashboard's Day view: today</td></tr>
               <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>In the Dashboard's Week view: move around the table; <kbd>Space</kbd> ticks a box</td></tr>
-              <tr><td><kbd>Enter</kbd></td><td>On the Dashboard: save a time or number</td></tr>
+              <tr><td><kbd>Enter</kbd></td><td>On the Dashboard: save a time or number; in the Week view, also go to the next day</td></tr>
               <tr><td><kbd>Esc</kbd></td><td>On the Dashboard: undo what's typed in a box; on Notes: clear the search</td></tr>
               <tr><td><kbd>/</kbd></td><td>On Notes: jump to the search</td></tr>
             </tbody>

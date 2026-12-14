@@ -199,7 +199,7 @@ function HabitCard(props: { habit: Habit; date: IsoDate; value: true | number | 
   );
 }
 
-/** A time or number box. Saves on Enter or on leaving it; empty clears the day's value. */
+/** A time or number box. Saves on Enter or on leaving it; empty clears the day's value. In the week's table (compact), Enter is moveInTable's. */
 function ValueInput(props: { habit: Habit; date: IsoDate; value: true | number | undefined; locked: boolean; compact?: boolean }) {
   const { habit, date, value } = props;
   const shown = typeof value === "number" ? (habit.kind === "duration" ? formatMinutes(value) : String(value)) : "";
@@ -231,7 +231,7 @@ function ValueInput(props: { habit: Habit; date: IsoDate; value: true | number |
       placeholder={props.compact ? "" : hint} value={text.value} disabled={props.locked}
       onInput={(e) => (text.value = e.currentTarget.value)} onBlur={save}
       onKeyDown={(e) => {
-        if (e.key === "Enter") e.currentTarget.blur();
+        if (e.key === "Enter" && !props.compact) e.currentTarget.blur();
         if (e.key === "Escape") {
           text.value = shown;
           bad.value = false;

@@ -1,6 +1,6 @@
 # Habit Tracker
 
-**Version 4.0.12** ·
+**Version 4.0.13** ·
 [Use it online](https://arindambose.com/personal-habit-tracker/)
 
 Track your daily habits for a year, January to December, and see how you're doing.
@@ -66,7 +66,7 @@ they did there.
   the day's score, a note, and the last seven days as a strip, today last. **Week** shows those
   seven days as a table, for catching up on several days at once; 📝 beside a day opens its note to
   read or change, and a faint 📝 on hover adds one; the arrows step seven days at a time.
-  The arrow keys move around the table, and space ticks a box. Below it, the year at a glance: today, this week,
+  The arrow keys move around the table, space ticks a box, and Enter in a time or number box saves it and goes to the next day. Below it, the year at a glance: today, this week,
   this month and the year; the year as a heatmap; the year month by month, with how much of each
   month has gone by, each habit's share of days met, the average time or number, and the score,
   with the year so far beneath;

@@ -264,8 +264,8 @@ Routing is by URL hash (`#/reports`), which works on any static host.
 On the Dashboard's Day view: <kbd>←</kbd> / <kbd>→</kbd> the day before or after,
 <kbd>T</kbd> today. In the Week view's table, the arrow keys move between the
 boxes (`views/grid-keys.ts`) and <kbd>Space</kbd> ticks one; in a box with text, <kbd>←</kbd> /
-<kbd>→</kbd> leave it from the text's ends. In a time or number box, <kbd>Enter</kbd> saves and
-<kbd>Esc</kbd> puts back what was there. On Notes: <kbd>/</kbd> jumps to the search
+<kbd>→</kbd> leave it from the text's ends. In a time or number box, <kbd>Enter</kbd> saves
+(and in the Week view goes to the next day) and <kbd>Esc</kbd> puts back what was there. On Notes: <kbd>/</kbd> jumps to the search
 (which a mouse or trackpad also starts in, as on the Money Tracker's Ledger, though not a touch
 screen, where it would pop up the keyboard); <kbd>Esc</kbd> clears it, and again leaves it. The
 About card lists them too.
