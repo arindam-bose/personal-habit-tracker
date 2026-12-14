@@ -5,7 +5,8 @@ streak is worked out, storage and backups, the Notion importer, and the tests. F
 what the tracker is and how to use it, start with the [README](README.md).
 
 A static site: Vite + Preact (with signals) + TypeScript, built to plain files. All
-data lives in the browser's IndexedDB; a JSON file per year is the backup. There is
+data lives in the browser's IndexedDB; a JSON file per year is the backup, and can be kept
+in a folder the user connects, where the browser allows it. There is
 no server. It is built the same way as the
 [Money Tracker](https://github.com/arindam-bose/personal-money-tracker), and keeps
 its conventions and wording where the two meet.
@@ -55,6 +56,7 @@ including `noUncheckedIndexedAccess`.
 | `src/validate.ts` | Checks an imported file before anything is stored. |
 | `src/db.ts` | IndexedDB storage. |
 | `src/backup.ts` | JSON import and export, and backup file names. |
+| `src/folder.ts` | Saving to a connected folder: which side wins when the tracker and a file differ, and where it stands. `src/file-system.d.ts` has the browser types it needs that TypeScript leaves out. |
 | `src/storage.ts` | Asking the browser to keep the data; when to remind about a backup; "Last updated". |
 | `src/state.ts` | The open year as Preact signals, and the actions that change it. |
 | `src/importing.ts` | Importing a backup file, one at a time: checked first, a stored year replaced only on a yes, then opened. |
@@ -66,7 +68,7 @@ including `noUncheckedIndexedAccess`.
 | `src/install.ts` | Putting the tracker on the home screen. |
 | `src/share.ts` | Share the tracker: the share sheet on a phone, the link copied on a computer; the Buy me a coffee link. |
 | `src/analytics.ts` | Google Analytics, only with consent: the cookie banner's answer, loading and switching off GA. |
-| `src/views/` | One Preact view per page, plus `today.tsx` (the day log at the top of the Dashboard), `chart.tsx` (the ECharts wrapper), `common.tsx` (the no-year notice, the score bar, the year heatmap), `icons.tsx`, `modal.tsx` (the dialog every popup uses), `help.tsx` (a card's ? with its description, as in the Money Tracker), `importer.tsx` (importing from anywhere, one file at a time: the top bar's Import, Settings' Import JSON, a file dropped on any page, the Replace? dialog and the notice), `about.tsx` (the About card), `support.tsx` (the Support card) and `hooks.ts` (closing a menu). |
+| `src/views/` | One Preact view per page, plus `today.tsx` (the day log at the top of the Dashboard), `chart.tsx` (the ECharts wrapper), `common.tsx` (the no-year notice, the score bar, the year heatmap), `icons.tsx`, `modal.tsx` (the dialog every popup uses), `help.tsx` (a card's ? with its description, as in the Money Tracker), `importer.tsx` (importing from anywhere, one file at a time: the top bar's Import, Settings' Import JSON, a file dropped on any page, the Replace? dialog and the notice), `folder.tsx` (saving to a folder: the Settings card, the status strip's words and the question when both sides changed), `connect-folder.tsx` (its button), `grid-keys.ts` (arrow keys in the Week view's table), `about.tsx` (the About card), `support.tsx` (the Support card) and `hooks.ts` (closing a menu). |
 | `tools/notion_import.py` | Python: a Notion Habit Tracker export to a year file. |
 | `tests/` | Vitest. `helpers.ts` builds small synthetic years. |
 | `data/` | Your own Notion exports. Git-ignored; never commit it. |
@@ -147,7 +149,8 @@ in a row that were perfect), worked out by `chainRun`:
 - `years`: one `YearSetup` per year (habits, start day, `closed`, the carried-in
   streaks, the change times and `lastBackupAt`), keyed by year.
 - `days`: one `DayLog` per logged day, keyed by `[year, date]`.
-- `settings`: app-wide values (the year last opened, the first day of the week).
+- `settings`: app-wide values (the year last opened, the first day of the week, the
+  connected folder and what was last agreed with it).
 
 Replacing a year on import runs in one transaction: if anything fails, the old data
 stays. Saving a setup with days (deleting a habit takes its values off every day)
@@ -237,6 +240,37 @@ type, days outside the year or before the start, values for habits that aren't
 there, duplicate days or ids. A Money Tracker file is recognised and turned away by
 name.
 
+### Saving to a folder
+
+`src/folder.ts`, with the File System Access API, so only where `showDirectoryPicker`
+exists (Chromium browsers). The folder's handle is stored in `settings`. The page never
+learns the folder's path, only its name. On a later visit the browser may want it allowed
+again, which takes a click (`reconnectFolder`).
+
+IndexedDB stays the working copy and the folder mirrors it: one
+`habit-tracker-<year>.json` per year (`folderFileName`), in the backup's format. Every
+action in `state.ts` raises `changes`; a second after the first one, `syncFolder` goes
+through every year, stored or in the folder. It also runs on start and whenever the tab is
+left or come back to. Syncs run one at a time, across tabs too (a Web Lock).
+
+`folderSynced` keeps, per year, a hash of the content the two last agreed on
+(`contentHash`: not the export or change times, nor the app-wide settings). Then, in
+`syncYear`:
+
+| The tracker's year | The file | What happens |
+|---|---|---|
+| changed or new | unchanged or missing | the file is written |
+| unchanged or never stored | changed or new | the file is loaded |
+| changed | changed | the user is asked (`differs`) |
+| stored | can't be read | left alone until the user says to save over it (`damaged`) |
+| deleted here | any | left alone, and not loaded back |
+
+Change times can't decide it: closing a year doesn't set them, and clocks differ. A
+deleted year is kept as `""`, which matches nothing, so starting that year again asks
+before its old file is replaced. A load runs in turn with the other actions and checks
+the tracker's year is still what it was when that was decided. The first day of the week
+goes into a file with the next change to its year, not by itself.
+
 ### Closing a year
 
 `closeYear` makes the year read-only and starts the next one (`nextYearFile` in
@@ -323,6 +357,9 @@ their own `tests/tsconfig.json` so Node's types stay out of the app).
 - **Backup test** (`transfer.test.ts`): a year with every optional field survives a
   move to a clean device unchanged; a backup's settings never undo a device's own;
   importing over a year leaves none of the old days behind.
+- **Folder test** (`folder.test.ts`): against a stand-in folder, each row of the table
+  under Saving to a folder, a change landing while a file is read, a folder that's gone or
+  not allowed, and disconnecting and erasing leaving the files.
 - **Share test** (`share.test.ts`): a phone opens its share sheet, a computer copies the
   link, closing the sheet (or a second tap while it's open) says nothing, a sheet that fails falls back to copying, and a Cmd-, Ctrl- or Shift-click is left to the browser.
 - **Small pieces of the pages**: `chart-room.test.ts` (the room a chart leaves for a goal or

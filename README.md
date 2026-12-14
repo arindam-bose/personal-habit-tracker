@@ -1,6 +1,6 @@
 # Habit Tracker
 
-**Version 4.0.15** ·
+**Version 4.0.16** ·
 [Use it online](https://arindambose.com/personal-habit-tracker/)
 
 Track your daily habits for a year, January to December, and see how you're doing.
@@ -22,6 +22,24 @@ That also means **you are the backup**. **Backup** in the top bar downloads the 
 on a phone), and turns red a week after your last backup, if anything changed since. If you clear
 your browser data or switch computers, bring that file back with **Import** beside it, or drop the
 file anywhere on the page, one at a time: you're asked before a year you already have is replaced.
+
+### Save to a folder
+
+In Chrome, Edge and other browsers like them, the tracker can save to a folder on your computer by
+itself. It's optional: **Connect a folder** on the Settings page, or on the empty first screen.
+
+- Every year is saved as a file of its own (`habit-tracker-2026.json`), a second after each change.
+  Year files already in the folder are loaded. Dated backups there are left alone.
+- The tracker still opens from your browser, so a missing folder never hides your log. The line under
+  the top bar says whether it's saved. If it says **Reconnect**, the browser wants you to allow the
+  folder again; pick "Allow on every visit" if it's offered.
+- A change made to a file, by the tracker on another computer, say, is loaded when you come back to
+  the page. If both sides changed, you're asked which to keep.
+- Disconnecting, deleting a year or erasing everything leaves the files where they are.
+
+The files are in the backup's format, so any browser can **Import** them. Firefox and Safari can't
+connect a folder; there the tracker works as it always has. The tracker sends nothing anywhere, but if
+you pick a folder that Dropbox, Google Drive or the like keeps in step, that service has a copy too.
 
 Once opened, the tracker keeps a copy of itself in your browser, so it works without a signal too.
 New versions download by themselves; the top bar then offers **Reload**.
@@ -85,7 +103,7 @@ they did there.
 - **Habits**: add, change, reorder, stop or delete habits; and the day tracking starts.
 - **Over the years**: once two or more years are stored, each year's score, perfect days and habits
   side by side. Habits are followed from year to year by their id.
-- **Settings**: start, import, back up, close, reopen and delete years; the first day of the week;
+- **Settings**: start, import, back up, close, reopen and delete years; saving to a folder; the first day of the week;
   light or dark; the offline copy; putting it on your home screen; erasing everything; **Support the
   tracker** (Buy me a coffee, or share the link); and About.
 

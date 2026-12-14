@@ -126,7 +126,7 @@ export function App() {
           {setup && !allYears && (
             <button type="button" class={`backup-btn ${backupReminder ? "backup-nag" : ""}`} onClick={backUpNow}
               aria-label={`${backupReminder ? `${backupReminder}. ` : ""}Back up ${setup.year}`}
-              title={`${backupReminder ? `${backupReminder}. ` : ""}Downloads ${setup.year} as a JSON file. Your data lives only in this browser.`}>
+              title={`${backupReminder ? `${backupReminder}. ` : ""}Downloads ${setup.year} as a JSON file. ${folderState.value.kind === "none" ? "Your data lives only in this browser." : "A dated copy, apart from the folder you connected."}`}>
               <Icon name="export" />
               {backupReminder && !updateReady.value && <span class="long">{backupReminder} · </span>}
               <span class="bar-label">Backup</span>
@@ -167,7 +167,10 @@ export function App() {
           © 2026 - Made with love by <a href="https://arindambose.com/" target="_blank" rel="noopener noreferrer">Arindam Bose</a>,
           powered by <a href="https://claude.ai/" target="_blank" rel="noopener noreferrer">Claude</a>
         </p>
-        <p>Your log stays in this browser: nothing is uploaded, and it works offline.</p>
+        <p>
+          Your log stays in this browser{folderState.value.kind !== "none" && <>, and in the folder you connected</>}:
+          the tracker uploads nothing, and it works offline.
+        </p>
       </footer>
       <ImportLayer />
       <FolderLayer />
