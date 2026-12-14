@@ -19,6 +19,7 @@ import { setTheme, themeChoice, type ThemeChoice } from "../theme";
 import type { Habit } from "../types";
 import { AboutCard } from "./about";
 import { plural } from "./common";
+import { FolderCard } from "./folder";
 import { IconButton } from "./icons";
 import { ImportButton } from "./importer";
 import { SupportCard } from "./support";
@@ -43,6 +44,7 @@ export function SettingsView() {
         <DemoNote />
       </section>
 
+      <FolderCard />
       <StartYearCard />
 
       <section class="card">

@@ -5,11 +5,13 @@ import { version } from "../package.json";
 import { chooseConsent, consentAsked, takeConsentOpener, type Consent } from "./analytics";
 import { updatedAt } from "./dates";
 import { pageFor } from "./routes";
+import { folderProblems, folderState, startFolder } from "./folder";
 import { updateReady } from "./offline";
 import { backupDue, backupText, lastUpdatedAt, requestPersistence } from "./storage";
 import { backUpYear, current, loadSettings, openYear, persistState, years } from "./state";
 import { HabitmapsView } from "./views/habitmaps";
 import { DashboardView } from "./views/dashboard";
+import { FolderLayer, FolderStatus } from "./views/folder";
 import { HabitsView } from "./views/habits";
 import { useDismiss } from "./views/hooks";
 import { Icon } from "./views/icons";
@@ -66,7 +68,8 @@ export function App() {
 
   useEffect(() => {
     requestPersistence().then((s) => (persistState.value = s));
-    openYear();
+    // The folder after the log itself: what's stored here shows at once, whatever the folder does.
+    openYear().then(startFolder);
     loadSettings();
     const onHash = () => {
       page.value = pageFromHash();
@@ -83,7 +86,10 @@ export function App() {
   /** Over the years covers every year, so the picker, Backup and the last-updated strip step aside there. */
   const allYears = page.value === "years" && years.value.length > 1;
   const setup = current.value?.setup;
-  const backupReminder = setup && backupDue(setup, current.value!.days.length > 0) ? backupText(setup.lastBackupAt) : null;
+  /** The open year is in a connected folder, so its backup isn't nagged about. */
+  const inFolder = (folderState.value.kind === "saved" || folderState.value.kind === "saving")
+    && !folderProblems.value.some((p) => p.year === setup?.year);
+  const backupReminder = setup && !inFolder && backupDue(setup, current.value!.days.length > 0) ? backupText(setup.lastBackupAt) : null;
   const updated = setup && lastUpdatedAt(setup);
 
   async function backUpNow() {
@@ -145,9 +151,12 @@ export function App() {
           </p>
         </div>
       )}
-      {updated && !allYears && (
+      {((updated && !allYears) || folderState.value.kind !== "none") && (
         <div class="status-strip">
-          <p>Last updated {updatedAt(updated)}</p>
+          <p>
+            {updated && !allYears && <span>Last updated {updatedAt(updated)}</span>}
+            <FolderStatus />
+          </p>
         </div>
       )}
       <main>
@@ -161,6 +170,7 @@ export function App() {
         <p>Your log stays in this browser: nothing is uploaded, and it works offline.</p>
       </footer>
       <ImportLayer />
+      <FolderLayer />
       {consentAsked.value && <ConsentBanner />}
     </>
   );
