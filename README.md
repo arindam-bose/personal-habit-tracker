@@ -1,6 +1,6 @@
 # Habit Tracker
 
-**Version 4.0.17** ·
+**Version 4.0.18** ·
 [Use it online](https://arindambose.com/personal-habit-tracker/)
 
 Track your daily habits for a year, January to December, and see how you're doing.
@@ -116,7 +116,8 @@ still counting on December 31 and the streaks running then. Add more habits ther
 |---|---|
 | <kbd>←</kbd> / <kbd>→</kbd> | On the Dashboard's Day view: the day before or after |
 | <kbd>T</kbd> | On the Dashboard's Day view: today |
-| <kbd>Enter</kbd> | On the Dashboard: save a time or number |
+| <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | In the Dashboard's Week view: move around the table; <kbd>Space</kbd> ticks a box |
+| <kbd>Enter</kbd> | On the Dashboard: save a time or number; in the Week view, also go to the next day |
 | <kbd>Esc</kbd> | On the Dashboard: undo what's typed in a box; on Notes: clear the search |
 | <kbd>/</kbd> | On Notes: jump to the search |
 
@@ -145,6 +146,16 @@ npm run build   # type-checks, then builds into dist/
 ```
 
 The build is static: copy `dist/` to any web host, in any folder.
+
+## More from the same maker
+
+Two more free tools, made the same way: no ads, no sign-up, they work offline, and what you enter stays
+with you.
+
+- **[Money Tracker](https://arindambose.com/personal-money-tracker/)** ([source](https://github.com/arindam-bose/personal-money-tracker)): what you earn, spend, save and invest, a year at a
+  time, with monthly budgets, reports and your net worth.
+- **[RDR2 Crafting Guide](https://arindambose.com/rdr2-crafting-guide/)** ([source](https://github.com/arindam-bose/rdr2-crafting-guide)): for Red Dead Redemption 2's story
+  mode: what you can craft, what it needs, and what you already have.
 
 ---
 
