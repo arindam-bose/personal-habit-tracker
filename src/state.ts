@@ -4,7 +4,7 @@
 
 import { computed, signal } from "@preact/signals";
 import { downloadYear } from "./backup";
-import { dayCounts, deleteYear, eraseAll, getSetting, listYears, loadYear, putChange, replaceYear, setSetting, type YearData } from "./db";
+import { dayCounts, deleteYear, eraseAll, getSetting, listYears, loadYear, putChange, replaceYear, setSetting, setSynced, type YearData } from "./db";
 import { localToday } from "./dates";
 import { trackedOf, type Tracked } from "./score";
 import { emptyYearFile, isEmptyDay, movedHabit, nextYearFile, withHabit, withoutHabit, withStart } from "./setup";
@@ -103,8 +103,14 @@ export async function loadAllYears(): Promise<YearData[]> {
 // so two quick changes (ticking habits fast) can't overwrite each other.
 let queue: Promise<unknown> = Promise.resolve();
 
+/** Goes up with every change stored, for the connected folder to follow (folder.ts). */
+export const changes = signal(0);
+
 function inTurn<T>(change: () => Promise<T>): Promise<T> {
-  const run = queue.then(change);
+  const run = queue.then(change).then((result) => {
+    changes.value++;
+    return result;
+  });
   queue = run.catch(() => undefined); // a failed change must not block the ones after it
   return run;
 }
@@ -112,12 +118,13 @@ function inTurn<T>(change: () => Promise<T>): Promise<T> {
 /**
  * Store a year that came from outside (an imported backup) and open it, as one change in turn:
  * a change queued behind it works on the new year, and one already queued finishes first, so
- * neither can write the year it replaced back over it.
+ * neither can write the year it replaced back over it. On a new device it can bring settings, too.
  */
 export function storeAndOpen<T>(store: () => Promise<T>, year: number): Promise<T> {
   return inTurn(async () => {
     const result = await store();
     await openYear(year);
+    await loadSettings();
     return result;
   });
 }
@@ -278,7 +285,12 @@ export async function reopenYear(year: number): Promise<void> {
 
 /** Delete one year and everything logged in it. If it was open, the newest remaining year opens. */
 export async function removeYear(year: number): Promise<void> {
-  await inTurn(() => deleteYear(year));
+  await inTurn(async () => {
+    await deleteYear(year);
+    // Its file in a connected folder stays. Nothing agrees with it any more, so it isn't loaded back,
+    // and starting the year again asks before saving over it.
+    await setSynced(year, "");
+  });
   const open = current.value?.setup.year;
   await openYear(open !== year ? open : undefined);
 }
