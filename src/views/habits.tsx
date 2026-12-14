@@ -148,7 +148,7 @@ function HabitForm(props: { habit?: Habit; onDone: () => void }) {
 
   const y = data.setup.year;
   return (
-    <form class="habit-form" onSubmit={submit} onKeyDown={(e) => e.key === "Escape" && props.onDone()}>
+    <form class="habit-form" data-editing={props.habit && ""} onSubmit={submit} onKeyDown={(e) => e.key === "Escape" && props.onDone()}>
       <div class="fields">
         <label class="field w-emoji">
           <span class="field-label">Emoji</span>

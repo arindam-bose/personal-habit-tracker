@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { exportYear, importYear } from "../src/backup";
-import { closeDb, eraseAll, loadYear } from "../src/db";
+import { closeDb, eraseAll, getSetting, loadYear, putChange, setSetting } from "../src/db";
 import { habitStreakAcross } from "../src/score";
-import { chain, closeYear, current, removeHabit, saveHabit, setNote, setValue, today, openYear, readOnly } from "../src/state";
+import { chain, closeYear, current, followOtherTabs, refreshYears, years, removeHabit, saveHabit, setNote, setValue, today, openYear, readOnly } from "../src/state";
 import { SetupError } from "../src/setup";
 import { HABITS, yearFile } from "./helpers";
 
@@ -112,4 +112,40 @@ it("closes a year into the next with its habits and running streaks", async () =
   expect(readOnly.value).toBe(true);
   const file = await exportYear(2026);
   expect(file!.closed).toBe(true);
+});
+
+it("shows what another tab changes, and doesn't write its own old copy back over it", async () => {
+  await importYear(yearFile([]));
+  await openYear(2026);
+  const stop = followOtherTabs();
+  const otherTab = new BroadcastChannel("habit-tracker-changes");
+  try {
+    // The other tab has 2025 open, and adds a habit to 2026 (from a connected folder, say).
+    const { setup } = (await loadYear(2026))!;
+    const water = { id: "h_water", name: "Water", emoji: "", kind: "check" as const };
+    await putChange({ ...setup, habits: [...HABITS, water] });
+    await setSetting("activeYear", 2025);
+    otherTab.postMessage("changed");
+    await vi.waitFor(() => expect(current.value!.setup.habits).toHaveLength(4));
+    expect(await getSetting("activeYear")).toBe(2025);
+    // And this tab's changes are announced to it.
+    const told = new Promise((r) => (otherTab.onmessage = r));
+    await setValue("2026-03-01", "h_med", true);
+    await told;
+    expect((await loadYear(2026))!.setup.habits).toHaveLength(4);
+  } finally {
+    otherTab.close();
+    stop();
+  }
+});
+
+it("keeps the same list of years while nothing in it changed", async () => {
+  await importYear(yearFile([]));
+  await refreshYears();
+  const before = years.value;
+  await refreshYears();
+  expect(years.value).toBe(before);
+  await importYear(yearFile([], { year: 2025 }));
+  await refreshYears();
+  expect(years.value).not.toBe(before);
 });

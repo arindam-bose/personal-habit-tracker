@@ -3,7 +3,7 @@
 // Stores:
 //   years      one YearSetup per year (habits, start day, closed, change times), keyed by year
 //   days       one DayLog per logged day, keyed by [year, date]
-//   settings   app-wide values (the open year, the first day of the week), keyed by name
+//   settings   app-wide values (the open year, the first day of the week, the connected folder), keyed by name
 
 import type { DayLog, YearFile, YearSetup } from "./types";
 
@@ -23,6 +23,13 @@ export interface Settings {
   activeYear: number;
   /** 1 for Monday, 0 for Sunday. */
   weekStart: 0 | 1;
+  /** The folder the years are saved to, if one is connected (folder.ts). */
+  folder: FileSystemDirectoryHandle;
+  /**
+   * By year, the hash of what the tracker and the folder's file last agreed on. "" for a year that's
+   * known but agrees on nothing: deleted here, or waiting on the user to choose.
+   */
+  folderSynced: Record<number, string>;
 }
 
 type Stored = DayLog & { year: number };
@@ -176,5 +183,22 @@ export async function setSetting<K extends keyof Settings>(key: K, value: Settin
   const db = await openDb();
   const tx = db.transaction("settings", "readwrite");
   tx.objectStore("settings").put(value, key);
+  await committed(tx);
+}
+
+export async function dropSettings(...keys: (keyof Settings)[]): Promise<void> {
+  const db = await openDb();
+  const tx = db.transaction("settings", "readwrite");
+  for (const key of keys) tx.objectStore("settings").delete(key);
+  await committed(tx);
+}
+
+/** Set one year's entry in `folderSynced`, in one transaction, so another year's set meanwhile isn't lost. */
+export async function setSynced(year: number, hash: string): Promise<void> {
+  const db = await openDb();
+  const tx = db.transaction("settings", "readwrite");
+  const settings = tx.objectStore("settings");
+  const all = await request(settings.get("folderSynced") as IDBRequest<Settings["folderSynced"] | undefined>);
+  settings.put({ ...all, [year]: hash }, "folderSynced");
   await committed(tx);
 }

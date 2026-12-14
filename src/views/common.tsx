@@ -5,8 +5,10 @@ import { useEffect, useRef } from "preact/hooks";
 import type { ComponentChildren } from "preact";
 import { MONTHS_SHORT, WEEKDAYS_SHORT, addDays, dateRange, longDate, weekOf } from "../dates";
 import { dayScore, firstDay, lastDay, level, percent, type Tracked } from "../score";
+import { folderState, folderSupported } from "../folder";
 import { selectedDay, today, years } from "../state";
 import type { IsoDate } from "../types";
+import { ConnectFolderButton } from "./connect-folder";
 
 /** Shown on every page but Settings until a year is started or imported. */
 export function NoYear() {
@@ -22,6 +24,12 @@ export function NoYear() {
         <a href="#/settings">start a year or import a backup on the Settings page</a>.
       </p>
       <p class="muted">Moving from another device? Drop its backup file anywhere on this page, or use Import in the top bar.</p>
+      {folderSupported() && folderState.value.kind === "none" && (
+        <div class="setting-row">
+          <ConnectFolderButton class="striped">Connect a folder…</ConnectFolderButton>
+          <span class="muted small">To save every change to a folder on this computer, or to load the years already in one.</span>
+        </div>
+      )}
     </section>
   );
 }

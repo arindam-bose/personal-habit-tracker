@@ -1,6 +1,6 @@
 # Habit Tracker
 
-**Version 4.0.11** ·
+**Version 4.0.19** ·
 [Use it online](https://arindambose.com/personal-habit-tracker/)
 
 Track your daily habits for a year, January to December, and see how you're doing.
@@ -22,6 +22,24 @@ That also means **you are the backup**. **Backup** in the top bar downloads the 
 on a phone), and turns red a week after your last backup, if anything changed since. If you clear
 your browser data or switch computers, bring that file back with **Import** beside it, or drop the
 file anywhere on the page, one at a time: you're asked before a year you already have is replaced.
+
+### Save to a folder
+
+In Chrome, Edge and other browsers like them, the tracker can save to a folder on your computer by
+itself. It's optional: **Connect a folder** on the Settings page, or on the empty first screen.
+
+- Every year is saved as a file of its own (`habit-tracker-2026.json`), a second after each change.
+  Year files already in the folder are loaded. Dated backups there are left alone.
+- The tracker still opens from your browser, so a missing folder never hides your log. The line under
+  the top bar says whether it's saved. If it says **Reconnect**, the browser wants you to allow the
+  folder again; pick "Allow on every visit" if it's offered.
+- A change made to a file, by the tracker on another computer, say, is loaded when you come back to
+  the page. If both sides changed, you're asked which to keep.
+- Disconnecting, deleting a year or erasing everything leaves the files where they are.
+
+The files are in the backup's format, so any browser can **Import** them. Firefox and Safari can't
+connect a folder; there the tracker works as it always has. The tracker sends nothing anywhere, but if
+you pick a folder that Dropbox, Google Drive or the like keeps in step, that service has a copy too.
 
 Once opened, the tracker keeps a copy of itself in your browser, so it works without a signal too.
 New versions download by themselves; the top bar then offers **Reload**.
@@ -65,7 +83,8 @@ they did there.
 - **Dashboard**, the main page. At the top, the day to log: a card per habit to tick or fill in,
   the day's score, a note, and the last seven days as a strip, today last. **Week** shows those
   seven days as a table, for catching up on several days at once; 📝 beside a day opens its note to
-  read or change, and a faint 📝 on hover adds one; the arrows step seven days at a time. Below it, the year at a glance: today, this week,
+  read or change, and a faint 📝 on hover adds one; the arrows step seven days at a time.
+  The arrow keys move around the table, space ticks a box, and Enter in a time or number box saves it and goes to the next day. Below it, the year at a glance: today, this week,
   this month and the year; the year as a heatmap; the year month by month, with how much of each
   month has gone by, each habit's share of days met, the average time or number, and the score,
   with the year so far beneath;
@@ -84,9 +103,9 @@ they did there.
 - **Habits**: add, change, reorder, stop or delete habits; and the day tracking starts.
 - **Over the years**: once two or more years are stored, each year's score, perfect days and habits
   side by side. Habits are followed from year to year by their id.
-- **Settings**: start, import, back up, close, reopen and delete years; the first day of the week;
+- **Settings**: start, import, back up, close, reopen and delete years; saving to a folder; the first day of the week;
   light or dark; the offline copy; putting it on your home screen; erasing everything; **Support the
-  tracker** (Buy me a coffee, or share the link); and About.
+  tracker** (Buy me a coffee, or share the link); the other two tools; and About.
 
 Closing a year downloads its backup, makes it read-only, and starts the next year with the habits
 still counting on December 31 and the streaks running then. Add more habits there as you like.
@@ -97,7 +116,8 @@ still counting on December 31 and the streaks running then. Add more habits ther
 |---|---|
 | <kbd>←</kbd> / <kbd>→</kbd> | On the Dashboard's Day view: the day before or after |
 | <kbd>T</kbd> | On the Dashboard's Day view: today |
-| <kbd>Enter</kbd> | On the Dashboard: save a time or number |
+| <kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> | In the Dashboard's Week view: move around the table; <kbd>Space</kbd> ticks a box |
+| <kbd>Enter</kbd> | On the Dashboard: save a time or number; in the Week view, also go to the next day |
 | <kbd>Esc</kbd> | On the Dashboard: undo what's typed in a box; on Notes: clear the search |
 | <kbd>/</kbd> | On Notes: jump to the search |
 
@@ -126,6 +146,16 @@ npm run build   # type-checks, then builds into dist/
 ```
 
 The build is static: copy `dist/` to any web host, in any folder.
+
+## More from the same maker
+
+Two more free tools, made the same way: no ads, no sign-up, they work offline, and what you enter stays
+with you.
+
+- **[Money Tracker](https://arindambose.com/personal-money-tracker/)** ([source](https://github.com/arindam-bose/personal-money-tracker)): what you earn, spend, save and invest, a year at a
+  time, with monthly budgets, reports and your net worth.
+- **[RDR2 Crafting Guide](https://arindambose.com/rdr2-crafting-guide/)** ([source](https://github.com/arindam-bose/rdr2-crafting-guide)): for Red Dead Redemption 2's story
+  mode: what you can craft, what it needs, and what you already have.
 
 ---
 

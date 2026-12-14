@@ -4,7 +4,7 @@
 import { getSetting, loadYear, putChange, replaceYear, setSetting } from "./db";
 import { localToday } from "./dates";
 import { detectDevice, type Device } from "./device";
-import type { FileSettings, YearFile } from "./types";
+import type { FileSettings, YearFile, YearSetup } from "./types";
 import { validateYearFile, type ValidationResult } from "./validate";
 
 /** Build the backup file for a stored year, or null if the year isn't stored. */
@@ -33,15 +33,16 @@ export async function exportYear(year: number, now = new Date()): Promise<YearFi
 
 /**
  * Validate parsed JSON and, if it is a valid year file, store it, replacing that year.
- * The file being imported is itself a backup, so it counts as the last backup.
+ * The file being imported is itself a backup, so it counts as the last backup, unless `kept` says
+ * when that was (a connected folder's file isn't one).
  * Its app-wide settings are used only where this device has none yet.
  */
-export async function importYear(data: unknown): Promise<ValidationResult> {
+export async function importYear(data: unknown, kept?: Pick<YearSetup, "lastBackupAt">): Promise<ValidationResult> {
   const result = validateYearFile(data);
   if (!result.ok) return result;
   const { file } = result;
   const exported = Date.parse(file.exportedAt);
-  await replaceYear(file, Number.isNaN(exported) ? {} : { lastBackupAt: new Date(exported).toISOString() });
+  await replaceYear(file, kept ?? (Number.isNaN(exported) ? {} : { lastBackupAt: new Date(exported).toISOString() }));
   const weekStart = file.settings?.weekStart;
   if ((weekStart === 0 || weekStart === 1) && (await getSetting("weekStart")) === undefined) await setSetting("weekStart", weekStart);
   return result;
@@ -74,9 +75,12 @@ export async function readJsonFile(file: File): Promise<unknown> {
   }
 }
 
+/** A year file as it is written out, by Backup and to a connected folder alike. */
+export const yearFileText = (file: YearFile): string => JSON.stringify(file, null, 1);
+
 /** Hand a year file to the browser to download under `name`. */
 export function saveYearFile(file: YearFile, name: string): void {
-  const blob = new Blob([JSON.stringify(file, null, 1)], { type: "application/json" });
+  const blob = new Blob([yearFileText(file)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

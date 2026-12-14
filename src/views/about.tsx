@@ -71,6 +71,11 @@ export function AboutCard() {
             switch devices, bring that file back with <b>Import</b>, beside Backup, or drop it anywhere
             on the page.
           </p>
+          <p>
+            In Chrome, Edge and browsers like them, <b>Save to a folder</b> on this page saves every change to a
+            folder on your computer by itself. It's optional. The tracker still sends nothing anywhere, though if the
+            folder is one that Dropbox, Google Drive or the like keeps in step, that service has a copy too.
+          </p>
         </DialogFact>
         <DialogFact term="How to use this tool" title="How to use Habit Tracker">
           <h3>Getting started</h3>
@@ -121,7 +126,8 @@ export function AboutCard() {
             <tbody>
               <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>On the Dashboard's Day view: the day before or after</td></tr>
               <tr><td><kbd>T</kbd></td><td>On the Dashboard's Day view: today</td></tr>
-              <tr><td><kbd>Enter</kbd></td><td>On the Dashboard: save a time or number</td></tr>
+              <tr><td><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>In the Dashboard's Week view: move around the table; <kbd>Space</kbd> ticks a box</td></tr>
+              <tr><td><kbd>Enter</kbd></td><td>On the Dashboard: save a time or number; in the Week view, also go to the next day</td></tr>
               <tr><td><kbd>Esc</kbd></td><td>On the Dashboard: undo what's typed in a box; on Notes: clear the search</td></tr>
               <tr><td><kbd>/</kbd></td><td>On Notes: jump to the search</td></tr>
             </tbody>

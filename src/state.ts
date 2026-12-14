@@ -4,7 +4,7 @@
 
 import { computed, signal } from "@preact/signals";
 import { downloadYear } from "./backup";
-import { dayCounts, deleteYear, eraseAll, getSetting, listYears, loadYear, putChange, replaceYear, setSetting, type YearData } from "./db";
+import { dayCounts, deleteYear, eraseAll, getSetting, listYears, loadYear, putChange, replaceYear, setSetting, setSynced, type YearData } from "./db";
 import { localToday } from "./dates";
 import { trackedOf, type Tracked } from "./score";
 import { emptyYearFile, isEmptyDay, movedHabit, nextYearFile, withHabit, withoutHabit, withStart } from "./setup";
@@ -69,14 +69,17 @@ export async function saveWeekStart(value: 0 | 1): Promise<void> {
 
 export async function refreshYears(): Promise<void> {
   const [setups, counts] = await Promise.all([listYears(), dayCounts()]);
-  years.value = setups.map((setup) => ({ setup, days: counts.get(setup.year) ?? 0 })).sort((a, b) => b.setup.year - a.setup.year);
+  const list = setups.map((setup) => ({ setup, days: counts.get(setup.year) ?? 0 })).sort((a, b) => b.setup.year - a.setup.year);
+  // The same list stays the same: Over the years loads every year again when it changes.
+  if (JSON.stringify(list) !== JSON.stringify(years.value)) years.value = list;
 }
 
 /**
  * Load a year into `current`. Without an argument, opens the year used last time, or else this
  * year if stored, or else the newest stored year.
+ * `remember`: open it next time, too.
  */
-export async function openYear(year?: number): Promise<void> {
+export async function openYear(year?: number, remember = true): Promise<void> {
   await refreshYears();
   const stored = years.value.map((y) => y.setup.year);
   const saved = await getSetting("activeYear");
@@ -86,7 +89,7 @@ export async function openYear(year?: number): Promise<void> {
   const [data, ...rest] = await Promise.all([pick === undefined ? null : loadYear(pick), ...before.map((y) => loadYear(y))]);
   earlier.value = rest.filter((d): d is YearData => d !== null).sort((a, b) => a.setup.year - b.setup.year);
   current.value = data ?? null;
-  if (pick !== undefined && pick !== saved) await setSetting("activeYear", pick);
+  if (remember && pick !== undefined && pick !== saved) await setSetting("activeYear", pick);
   // The day log shows a day of the open year: today when it's this year, else its last day.
   if (pick !== undefined && !selectedDay.value.startsWith(`${pick}-`)) {
     selectedDay.value = pick === thisYear ? today.value : `${pick}-${pick < thisYear ? "12-31" : "01-01"}`;
@@ -103,21 +106,66 @@ export async function loadAllYears(): Promise<YearData[]> {
 // so two quick changes (ticking habits fast) can't overwrite each other.
 let queue: Promise<unknown> = Promise.resolve();
 
+/** Goes up with every change stored, for the connected folder to follow (folder.ts). */
+export const changes = signal(0);
+
+/** Other tabs with the tracker open, once followOtherTabs has run. */
+let otherTabs: BroadcastChannel | undefined;
+
 function inTurn<T>(change: () => Promise<T>): Promise<T> {
-  const run = queue.then(change);
+  return queued(async () => {
+    const result = await change();
+    changes.value++;
+    otherTabs?.postMessage("changed");
+    return result;
+  });
+}
+
+/** In turn with the changes, for what only reads them: opening a year. */
+function queued<T>(work: () => Promise<T>): Promise<T> {
+  const run = queue.then(work);
   queue = run.catch(() => undefined); // a failed change must not block the ones after it
   return run;
 }
 
+/** Open another year, after the changes (and any file being loaded) already on their way. */
+export function switchYear(year: number): Promise<void> {
+  return queued(() => openYear(year));
+}
+
 /**
- * Store a year that came from outside (an imported backup) and open it, as one change in turn:
- * a change queued behind it works on the new year, and one already queued finishes first, so
- * neither can write the year it replaced back over it.
+ * Show what another tab changes. Without it this tab would keep its old copy, and its next change
+ * would write that copy's setup back over the other tab's. Call once, when the app starts; returns
+ * a way to stop.
  */
-export function storeAndOpen<T>(store: () => Promise<T>, year: number): Promise<T> {
+export function followOtherTabs(): () => void {
+  if (typeof BroadcastChannel === "undefined") return () => undefined;
+  const channel = new BroadcastChannel("habit-tracker-changes");
+  otherTabs = channel;
+  channel.onmessage = () => {
+    queued(async () => {
+      // The other tab's year is remembered for the next visit, not this one's.
+      await openYear(current.value?.setup.year, false);
+      await loadSettings();
+    }).catch(() => undefined); // the next change tries again
+  };
+  return () => {
+    channel.close();
+    otherTabs = undefined;
+  };
+}
+
+/**
+ * Store a year that came from outside (an imported backup) and open it, as one change in turn (a
+ * `year` to be worked out is asked for once it's stored):
+ * a change queued behind it works on the new year, and one already queued finishes first, so
+ * neither can write the year it replaced back over it. On a new device it can bring settings, too.
+ */
+export function storeAndOpen<T>(store: () => Promise<T>, year: number | (() => number)): Promise<T> {
   return inTurn(async () => {
     const result = await store();
-    await openYear(year);
+    await openYear(typeof year === "number" ? year : year());
+    await loadSettings();
     return result;
   });
 }
@@ -223,8 +271,8 @@ export async function startYear(year: number, habits: Habit[], start: IsoDate | 
   await inTurn(async () => {
     if ((await listYears()).some((y) => y.year === year)) throw new Error(`${year} already exists.`);
     await replaceYear(emptyYearFile(year, habits, start));
+    await openYear(year);
   });
-  await openYear(year);
 }
 
 /** Download a year's backup and mark it as backed up, in turn with any save on its way. */
@@ -248,7 +296,7 @@ export interface CloseResult {
  * running on December 31. Back up first (backUpYear). Opens the next year afterwards.
  */
 export async function closeYear(): Promise<CloseResult> {
-  const result = await inTurn(async () => {
+  return inTurn(async () => {
     const data = editable();
     const next = nextYearFile(data, earlier.value);
     const existing = await loadYear(next.year);
@@ -258,10 +306,10 @@ export async function closeYear(): Promise<CloseResult> {
       const { streaksIn: _old, ...setup } = existing.setup;
       await putChange(next.streaksIn ? { ...setup, streaksIn: next.streaksIn } : setup);
     }
+    // In the same turn, so a file being loaded can't reopen the old year in between.
+    await openYear(next.year);
     return { next: next.year, created: !existing };
   });
-  await openYear(result.next);
-  return result;
 }
 
 /** Make a closed year editable again. */
@@ -272,15 +320,20 @@ export async function reopenYear(year: number): Promise<void> {
       const { closed: _c, ...setup } = data.setup;
       await putChange(setup);
     }
+    await openYear(year);
   });
-  await openYear(year);
 }
 
 /** Delete one year and everything logged in it. If it was open, the newest remaining year opens. */
 export async function removeYear(year: number): Promise<void> {
-  await inTurn(() => deleteYear(year));
-  const open = current.value?.setup.year;
-  await openYear(open !== year ? open : undefined);
+  await inTurn(async () => {
+    await deleteYear(year);
+    // Its file in a connected folder stays. Nothing agrees with it any more, so it isn't loaded back,
+    // and starting the year again asks before saving over it.
+    await setSynced(year, "");
+    const open = current.value?.setup.year;
+    await openYear(open !== year ? open : undefined);
+  });
 }
 
 /** Erase everything stored. The app starts empty. */

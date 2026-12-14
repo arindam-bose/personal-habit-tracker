@@ -11,6 +11,7 @@ import { dayScore, firstDay, habitStreakAcross, level, percent } from "../score"
 import { chain, current, readOnly, selectedDay, setNote, setValue, today, tracked } from "../state";
 import type { Habit, IsoDate } from "../types";
 import { NoYear, ScoreBar, mode, setMode } from "./common";
+import { moveInTable } from "./grid-keys";
 import { Help } from "./help";
 import { Icon } from "./icons";
 import { NoteDialog, failed, lockedReason } from "./note-dialog";
@@ -95,7 +96,7 @@ export function TodayView() {
               <button type="button" class={mode.value === "day" ? "active" : ""} aria-pressed={mode.value === "day"} onClick={() => setMode("day")}>Day</button>
               <button type="button" class={mode.value === "week" ? "active" : ""} aria-pressed={mode.value === "week"} onClick={() => setMode("week")}>Week</button>
             </div>
-            <Help label="About the day log">Times are typed as h:mm (7:45). Leaving a box saves it. In Week, 📝 beside a day opens its note.</Help>
+            <Help label="About the day log">Times are typed as h:mm (7:45). Leaving a box saves it. In Week, 📝 beside a day opens its note, and the arrow keys move around the table (space ticks).</Help>
           </div>
         </div>
       </div>
@@ -198,7 +199,7 @@ function HabitCard(props: { habit: Habit; date: IsoDate; value: true | number | 
   );
 }
 
-/** A time or number box. Saves on Enter or on leaving it; empty clears the day's value. */
+/** A time or number box. Saves on Enter or on leaving it; empty clears the day's value. In the week's table (compact), Enter is moveInTable's. */
 function ValueInput(props: { habit: Habit; date: IsoDate; value: true | number | undefined; locked: boolean; compact?: boolean }) {
   const { habit, date, value } = props;
   const shown = typeof value === "number" ? (habit.kind === "duration" ? formatMinutes(value) : String(value)) : "";
@@ -230,7 +231,7 @@ function ValueInput(props: { habit: Habit; date: IsoDate; value: true | number |
       placeholder={props.compact ? "" : hint} value={text.value} disabled={props.locked}
       onInput={(e) => (text.value = e.currentTarget.value)} onBlur={save}
       onKeyDown={(e) => {
-        if (e.key === "Enter") e.currentTarget.blur();
+        if (e.key === "Enter" && !props.compact) e.currentTarget.blur();
         if (e.key === "Escape") {
           text.value = shown;
           bad.value = false;
@@ -264,7 +265,7 @@ function WeekTable({ week }: { week: IsoDate }) {
   return (
     <section class="panel week-table-panel">
       <div class="table-scroll">
-        <table class="week-table">
+        <table class="week-table" onKeyDown={moveInTable}>
           <thead>
             <tr>
               <th scope="col">Day</th>

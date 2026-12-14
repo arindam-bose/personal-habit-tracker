@@ -29,7 +29,7 @@ export function SupportCard() {
     <section class="card support">
       <h3 class="card-title">Support the tracker</h3>
       <p class="muted">
-        The tracker is free, with no ads and no accounts, and what you log never leaves this browser -
+        The tracker is free, with no ads and no accounts, and the tracker never sends what you log anywhere -
         it will stay that way. If it helped a habit stick, a coffee keeps it going - and so does passing
         it on to a friend who's building habits of their own.
       </p>

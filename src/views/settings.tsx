@@ -11,16 +11,18 @@ import { STARTER_HABITS, label } from "../habits";
 import { installState, installSteps, promptInstall, type InstallState } from "../install";
 import { checkForUpdates, offlineChanged, offlineStatus, updateReady } from "../offline";
 import {
-  backUpYear, closeYear, current, eraseEverything, openYear, persistState, removeYear, reopenYear,
-  saveWeekStart, startYear, today, weekStart, years,
+  backUpYear, closeYear, current, eraseEverything, persistState, removeYear, reopenYear,
+  saveWeekStart, startYear, switchYear, today, weekStart, years,
 } from "../state";
 import { backupText, requestPersistence } from "../storage";
 import { setTheme, themeChoice, type ThemeChoice } from "../theme";
 import type { Habit } from "../types";
 import { AboutCard } from "./about";
 import { plural } from "./common";
+import { FolderCard } from "./folder";
 import { IconButton } from "./icons";
 import { ImportButton } from "./importer";
+import { MoreToolsCard } from "./more-tools";
 import { SupportCard } from "./support";
 
 const MAY_CLEAR = "This browser may clear your data on its own - if the site goes unvisited for a while, or space runs low - so keep a backup.";
@@ -43,6 +45,7 @@ export function SettingsView() {
         <DemoNote />
       </section>
 
+      <FolderCard />
       <StartYearCard />
 
       <section class="card">
@@ -68,6 +71,7 @@ export function SettingsView() {
       <EraseCard />
       <InstallCard />
       <SupportCard />
+      <MoreToolsCard />
       <AboutCard />
     </div>
   );
@@ -156,7 +160,7 @@ function ClosePanel(props: { year: number; onDone: () => void }) {
     busy.value = true;
     error.value = null;
     try {
-      if (current.value?.setup.year !== year) await openYear(year);
+      if (current.value?.setup.year !== year) await switchYear(year);
       await backUpYear(year);
       await closeYear();
       props.onDone();
