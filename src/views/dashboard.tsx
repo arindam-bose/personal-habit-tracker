@@ -139,7 +139,8 @@ function Overview() {
                 const v = t.days.get(picked)?.values[h.id];
                 return (
                   <tr>
-                    <td>{label(h)}</td>
+                    {/* The icon keeps to the name's first word when a long name wraps. */}
+                    <td>{h.emoji ? `${h.emoji}\u00a0${h.name}` : h.name}</td>
                     <td class="num">{s.current ? `🔥 ${s.current}` : "0"}</td>
                     <td class="num">{s.best}</td>
                     <td class="num">
@@ -152,7 +153,7 @@ function Overview() {
                 );
               })}
               <tr class="total">
-                <td>🎉 Perfect days</td>
+                <td>🎉&nbsp;Perfect days</td>
                 <td class="num">{perfect.current ? `🔥 ${perfect.current}` : "0"}</td>
                 <td class="num">{perfect.best}</td>
                 <td class="num">{isPerfect(day) ? "✓" : <span class="muted">–</span>}</td>
