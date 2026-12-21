@@ -1372,6 +1372,18 @@ button.tile-link:hover {
   width: 100%;
 }
 
+/* A long habit name goes onto a second line, so on a narrow phone the table stays in its card. */
+.streak-table td:first-child {
+  white-space: normal;
+}
+
+@media (max-width: 600px) {
+  .streak-table th,
+  .streak-table td {
+    padding: 5px 6px;
+  }
+}
+
 .hbars {
   list-style: none;
   margin: 0;
