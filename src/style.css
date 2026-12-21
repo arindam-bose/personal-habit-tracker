@@ -1379,6 +1379,8 @@ button.tile-link:hover {
 
 .heatmap-scroll {
   overflow-x: auto;
+  /* Room for the sideways scrollbar on a narrow screen, so it sits under the map, not on it. */
+  padding-bottom: 12px;
 }
 
 .heatmap svg {
